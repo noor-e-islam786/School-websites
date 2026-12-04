@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL NOOR SCHOOL - Complete System</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5}
+header{background:#0b3d91;color:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px}header p{margin:5px;opacity:.9}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;position:sticky;top:68px;z-index:9}
+nav button{white-space:nowrap;border:0;padding:10px 14px;border-radius:20px;background:#e8eefc;font-weight:bold;cursor:pointer}
+nav button.active{background:#0b3d91;color:#fff}
+.wrap{max-width:1000px;margin:auto;padding:12px}.card{background:#fff;padding:15px;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h2{margin:0 0 10px;color:#0b3d91}h3{margin:15px 0 8px;color:#0b3d91;border-bottom:2px solid #e8eefc;padding-bottom:5px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+.btn{background:#0b3d91;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
+.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.orange{background:#ea580c}.btn.purple{background:#7c3aed}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #eee;padding:7px;text-align:left}th{background:#0b3d91;color:#fff}
+.badge{padding:3px 8px;border-radius:10px;font-size:12px;color:#fff}.p{background:#16a34a}.a{background:#dc2626}.paid{background:#16a34a}.unpaid{background:#dc2626}.partial{background:#ea580c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.stat{text-align:center}.stat b{font-size:24px;color:#0b3d91}
+.hidden{display:none!important}.flex{display:flex;gap:8px;flex-wrap:wrap}
+#resultModal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
+#resultCard{background:#fff;width:100%;max-width:480px;border-radius:16px;overflow:hidden}
+.rc-head{background:#0b3d91;color:#fff;padding:18px;text-align:center}.rc-head h2{color:#fff;margin:0}.rc-body{padding:18px}.rc-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #ddd}.rc-grade{text-align:center;font-size:38px;font-weight:900;color:#0b3d91;margin:10px 0}.rc-remarks{background:#fef3c7;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
+@media(max-width:600px){.grid,.grid3{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden}#resultCard,#resultCard *{visibility:visible}#resultCard{position:fixed;inset:0;max-width:100%}}
+</style></head>
+<body>
+<header><h1>🏫 AL NOOR SCHOOL</h1><p>Complete School Management System | Sajjad Ali - 03200977281</p></header>
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Home</button>
+<button onclick="show('students',this)">👨‍🎓 Students</button>
+<button onclick="show('attendance',this)">✅ Attendance</button>
+<button onclick="show('results',this)">📊 Results</button>
+<button onclick="show('feesView',this)">💰 Fees</button>
+<button onclick="show('teachers',this)">👩‍🏫 Teachers</button>
+<button onclick="show('schedule',this)">🗓️ Schedule</button>
+<button onclick="show('syllabus',this)">📚 Syllabus</button>
+<button onclick="show('admin',this)">🔐 Admin Panel</button>
+</nav>
+
+<div class="wrap">
+<!-- HOME - ONLY VIEW -->
+<div id="home" class="page"><div class="grid3">
+<div class="card stat"><div>Total Students</div><b id="cStd">0</b></div>
+<div class="card stat"><div>Total Teachers</div><b id="cTea">0</b></div>
+<div class="card stat"><div>Fees Collected</div><b id="cFees">0</b></div>
+<div class="card stat"><div>Today Present</div><b id="cPre">0</b></div>
+<div class="card stat"><div>Today Absent</div><b id="cAbs">0</b></div>
+<div class="card stat"><div>Fees Pending</div><b id="cPend" style="color:#dc2626">0</b></div></div>
+<div class="card"><h2>📢 School Notice</h2><p id="noticeText"></p></div>
+<div class="card"><h2>🏆 Top Students</h2><div id="topList"></div></div></div>
+
+<!-- ALL MAIN PAGES = ONLY VIEW, NO EDIT/DELETE -->
+<div id="students" class="page hidden"><div class="card"><h2>👨‍🎓 All Students</h2><input id="searchStd" placeholder="🔍 Search..." oninput="render()"><div id="stdTable"></div><p style="font-size:12px;color:#888">ℹ️ Edit / Delete sirf Admin Panel me hoga.</p></div></div>
+<div id="attendance" class="page hidden"><div class="card"><h2>✅ Aaj ki Attendance - <span id="todayDate"></span></h2><div id="attList"></div><p style="font-size:12px;color:#888">ℹ️ Attendance change karni hai to Admin Panel me jao.</p></div></div>
+<div id="results" class="page hidden"><div class="card"><h2>📊 Results & Remarks</h2><div id="resTable"></div></div></div>
+<div id="feesView" class="page hidden"><div class="card"><h2>💰 Fees Status - View Only</h2><div id="feesViewTable"></div></div></div>
+<div id="teachers" class="page hidden"><div class="card"><h2>👩‍🏫 Our Teachers</h2><div id="teaList"></div></div></div>
+<div id="schedule" class="page hidden"><div class="card"><h2>🗓️ Schedule</h2><div id="schTable"></div></div></div>
+<div id="syllabus" class="page hidden"><div class="card"><h2>📚 Syllabus</h2><div id="sylList"></div></div></div>
+
+<!-- ADMIN - SAB KUCH YAHAN -->
+<div id="admin" class="page hidden">
+<div class="card" id="loginBox"><h2>🔐 Admin Login</h2><input id="pass" type="password" placeholder="Password..."><button class="btn" onclick="login()">Login</button><p>Demo: <b>admin123</b></p></div>
+<div id="adminBox" class="hidden">
+
+<div class="card"><h2>📢 Notice Badlo</h2><textarea id="noticeIn"></textarea><button class="btn" onclick="saveNotice()">Save Notice</button></div>
+
+<!-- ADMIN: STUDENT MANAGE -->
+<div class="card"><h2>👨‍🎓 Students Manage - Admin Only</h2>
+<input type="hidden" id="editStdIdx" value="-1">
+<input id="sName" placeholder="Student Name"><input id="sFather" placeholder="Father Name">
+<div class="flex"><input id="sClass" placeholder="Class"><input id="sRoll" placeholder="Roll No"></div>
+<input id="sPhone" placeholder="Phone"><input id="sMarks" type="number" placeholder="Marks / 500">
+<textarea id="sRemarks" placeholder="Remarks"></textarea>
+<button class="btn green" id="saveStdBtn" onclick="saveStudent()">+ Student Add Karo</button>
+<button class="btn orange" onclick="cancelStdEdit()">Cancel Edit</button>
+<h3>Students List - Edit / Delete Yahan Se</h3><div id="adminStdTable"></div></div>
+
+<!-- ADMIN: FEES MANAGE -->
+<div class="card"><h2>💰 Fees Manage - Admin Only</h2>
+<p>Har student ki Monthly Fees: <b>Rs. 2000</b> - Neeche se Paid / Unpaid set karo</p>
+<div class="flex"><select id="feeStd"><option value="">Student Select Karo...</option></select>
+<input id="feeAmount" type="number" placeholder="Amount - e.g. 2000">
+<select id="feeMonth"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
+<select id="feeStatus"><option>Paid</option><option>Partial</option><option>Unpaid</option></select></div>
+<button class="btn green" onclick="addFee()">+ Fees Add / Update Karo</button>
+<h3>Fees Record</h3><div id="adminFeeTable"></div></div>
+
+<!-- ADMIN: ATTENDANCE MANAGE -->
+<div class="card"><h2>✅ Attendance Manage - Admin Only</h2><div id="adminAttList"></div></div>
+
+<!-- ADMIN: TEACHER MANAGE -->
+<div class="card"><h2>👩‍🏫 Teachers Manage - Admin Only</h2>
+<input type="hidden" id="editTeaIdx" value="-1">
+<input id="tName" placeholder="Teacher Name"><input id="tSub" placeholder="Subject"><input id="tPhone" placeholder="Phone"><input id="tExp" placeholder="Experience">
+<button class="btn green" id="saveTeaBtn" onclick="saveTeacher()">+ Teacher Add Karo</button> <button class="btn orange" onclick="cancelTeaEdit()">Cancel</button>
+<h3>Teachers List</h3><div id="adminTeaList"></div></div>
+
+<!-- ADMIN: SCHEDULE MANAGE -->
+<div class="card"><h2>🗓️ Schedule Manage - Admin Only</h2>
+<input type="hidden" id="editSchIdx" value="-1">
+<input id="scDay" placeholder="Day"><input id="scTime" placeholder="Time"><input id="scSub" placeholder="Subject"><input id="scClass" placeholder="Class">
+<button class="btn green" id="saveSchBtn" onclick="saveSchedule()">+ Schedule Add Karo</button> <button class="btn orange" onclick="cancelSchEdit()">Cancel</button>
+<h3>Schedule List</h3><div id="adminSchTable"></div></div>
+
+<!-- ADMIN: SYLLABUS MANAGE -->
+<div class="card"><h2>📚 Syllabus Manage - Admin Only</h2>
+<input type="hidden" id="editSylIdx" value="-1">
+<input id="syClass" placeholder="Class"><input id="sySub" placeholder="Subject"><textarea id="syDetail" placeholder="Detail"></textarea>
+<button class="btn green" id="saveSylBtn" onclick="saveSyllabus()">+ Syllabus Add Karo</button> <button class="btn orange" onclick="cancelSylEdit()">Cancel</button>
+<h3>Syllabus List</h3><div id="adminSylList"></div></div>
+
+<div class="card"><h2>⚠️ Danger</h2><button class="btn red" onclick="resetAll()">Sab Data Delete</button> <button class="btn orange" onclick="logout()">Logout</button></div>
+</div></div>
+</div>
+
+<!-- RESULT CARD -->
+<div id="resultModal" class="hidden"><div id="resultCard">
+<div class="rc-head"><h2>🏫 AL NOOR SCHOOL</h2><p>Result Card - 2026</p></div>
+<div class="rc-body">
+<div class="rc-row"><span>Student</span><b id="rcName"></b></div>
+<div class="rc-row"><span>Father</span><b id="rcFather"></b></div>
+<div class="rc-row"><span>Class / Roll</span><b id="rcClass"></b></div>
+<div class="rc-row"><span>Marks</span><b id="rcMarks"></b></div>
+<div class="rc-row"><span>Fees Status</span><b id="rcFees"></b></div>
+<div class="rc-grade" id="rcGrade"></div>
+<div style="text-align:center">Position: <b id="rcPos"></b></div>
+<div class="rc-remarks" id="rcRemarks" style="margin-top:10px"></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px;font-size:13px"><span>_________<br>Class Teacher</span><span>_________<br>Principal</span></div>
+<div style="text-align:center;margin-top:12px;font-size:12px;color:#888">AL NOOR DESIGNER | 03200977281</div></div>
+<div style="padding:0 15px 15px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+<button class="btn green" onclick="printCard()">🖨️ Print / PDF</button>
+<button class="btn" onclick="shareWhatsApp()">📱 WhatsApp</button>
+<button class="btn red" onclick="closeCard()">✖ Band</button></div></div></div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('alnoor_school_v3')||'null')||{
+notice:"Welcome to AL NOOR SCHOOL. Admissions Open! Montessori to Class 10.",
+students:[
+{name:"Ahmad Ali",father:"Muhammad Ali",cls:"5th",roll:"01",phone:"03001234567",marks:445,remarks:"Excellent! Topper.",att:"Present"},
+{name:"Fatima Khan",father:"Imran Khan",cls:"5th",roll:"02",phone:"03007654321",marks:420,remarks:"Very Good.",att:"Present"},
+{name:"Usman Raza",father:"Bilal Raza",cls:"6th",roll:"03",phone:"03201112222",marks:380,remarks:"Good, Needs focus.",att:"Absent"}],
+teachers:[{name:"Miss Ayesha",subject:"English",phone:"03001112222",exp:"5 Years"},{name:"Sir Bilal",subject:"Maths",phone:"03003334444",exp:"8 Years"}],
+schedule:[{day:"Monday",time:"8:00 - 8:45",sub:"English",cls:"5th"},{day:"Monday",time:"8:45 - 9:30",sub:"Maths",cls:"5th"}],
+syllabus:[{cls:"5th",sub:"English",detail:"Chapters 1-10, Grammar, Essay"},{cls:"5th",sub:"Maths",detail:"Tables, Fractions, Geometry"}],
+fees:[
+{std:"Ahmad Ali",roll:"01",amount:2000,month:"January",status:"Paid"},
+{std:"Fatima Khan",roll:"02",amount:2000,month:"January",status:"Paid"},
+{std:"Usman Raza",roll:"03",amount:1000,month:"January",status:"Partial"}]};
+let currentCardIdx=0;
+function save(){localStorage.setItem('alnoor_school_v3',JSON.stringify(DB));render();}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo(0,0);}
+function gradeOf(m){return m>=450?'A+':m>=400?'A':m>=350?'B':'C';}
+function feesOf(name){let f=DB.fees.filter(x=>x.std==name);if(!f.length)return 'Unpaid';if(f.some(x=>x.status=='Paid'))return 'Paid';if(f.some(x=>x.status=='Partial'))return 'Partial';return 'Unpaid';}
+function render(){
+document.getElementById('noticeText').innerText=DB.notice;
+document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-PK');
+document.getElementById('cStd').innerText=DB.students.length;
+document.getElementById('cTea').innerText=DB.teachers.length;
+let collected=DB.fees.filter(f=>f.status=='Paid').reduce((a,f)=>a+f.amount,0);
+let pending=DB.students.length*2000 - collected;
+document.getElementById('cFees').innerText='Rs. '+collected;
+document.getElementById('cPend').innerText='Rs. '+(pending>0?pending:0);
+document.getElementById('cPre').innerText=DB.students.filter(s=>s.att=='Present').length;
+document.getElementById('cAbs').innerText=DB.students.filter(s=>s.att=='Absent').length;
+let top=[...DB.students].sort((a,b)=>b.marks-a.marks).slice(0,3);
+document.getElementById('topList').innerHTML=top.map((s,i)=>`<p>${i+1}. <b>${s.name}</b> - ${s.cls} - ${s.marks}/500</p>`).join('');
+// MAIN VIEW ONLY - NO EDIT/DELETE
+let q=(document.getElementById('searchStd')?.value||'').toLowerCase();
+let f=DB.students.filter(s=>(s.name+s.cls+s.roll).toLowerCase().includes(q));
+document.getElementById('stdTable').innerHTML=`<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Father</th><th>Phone</th><th>Card</th></tr>${f.map((s,idx)=>{let ri=DB.students.indexOf(s);return `<tr><td>${s.roll}</td><td><b>${s.name}</b></td><td>${s.cls}</td><td>${s.father}</td><td>${s.phone}</td><td><button class="btn purple" onclick="openCard(${ri})">📄 Result Card</button></td></tr>`}).join('')}</table>`;
+document.getElementById('attList').innerHTML=DB.students.map(s=>`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee"><span><b>${s.name}</b> - ${s.cls} - Roll ${s.roll}</span><span class="badge ${s.att=='Present'?'p':'a'}">${s.att}</span></div>`).join('');
+document.getElementById('resTable').innerHTML=`<table><tr><th>Name</th><th>Marks</th><th>Grade</th><th>Remarks</th><th>Card</th></tr>${DB.students.map((s,i)=>`<tr><td><b>${s.name}</b><br>${s.cls}</td><td>${s.marks}/500</td><td><b>${gradeOf(s.marks)}</b></td><td>${s.remarks}</td><td><button class="btn purple" onclick="openCard(${i})">📄 Card</button></td></tr>`).join('')}</table>`;
+document.getElementById('feesViewTable').innerHTML=`<table><tr><th>Student</th><th>Month</th><th>Amount</th><th>Status</th></tr>${DB.fees.map(fe=>`<tr><td><b>${fe.std}</b> - Roll ${fe.roll}</td><td>${fe.month}</td><td>Rs. ${fe.amount}</td><td><span class="badge ${fe.status=='Paid'?'paid':fe.status=='Partial'?'partial':'unpaid'}">${fe.status}</span></td></tr>`).join('')}</table>`;
+document.getElementById('teaList').innerHTML=DB.teachers.map(t=>`<div style="padding:12px;border:1px solid #eee;border-radius:10px;margin-bottom:8px"><b>${t.name}</b><br>${t.subject} | ${t.exp} | ${t.phone}</div>`).join('');
+document.getElementById('schTable').innerHTML=`<table><tr><th>Day</th><th>Time</th><th>Subject</th><th>Class</th></tr>${DB.schedule.map(s=>`<tr><td>${s.day}</td><td>${s.time}</td><td><b>${s.sub}</b></td><td>${s.cls}</td></tr>`).join('')}</table>`;
+document.getElementById('sylList').innerHTML=DB.syllabus.map(s=>`<div style="padding:12px;border:1px solid #eee;border-radius:10px;margin-bottom:8px"><b>Class ${s.cls} - ${s.sub}</b><br>${s.detail}</div>`).join('');
+// ADMIN TABLES - EDIT/DELETE ONLY HERE
+document.getElementById('adminStdTable').innerHTML=`<table><tr><th>Name</th><th>Class</th><th>Action</th></tr>${DB.students.map((s,i)=>`<tr><td><b>${s.name}</b><br>${s.father} | Roll ${s.roll}</td><td>${s.cls}<br>${s.marks}/500</td><td><button class="btn orange" onclick="editStudent(${i})">✏️ Edit</button> <button class="btn red" onclick="deleteStudent(${i})">🗑️ Delete</button></td></tr>`).join('')}</table>`;
+document.getElementById('adminFeeTable').innerHTML=`<table><tr><th>Student</th><th>Month</th><th>Amount / Status</th><th>Action</th></tr>${DB.fees.map((fe,i)=>`<tr><td><b>${fe.std}</b></td><td>${fe.month}</td><td>Rs. ${fe.amount} - <span class="badge ${fe.status=='Paid'?'paid':fe.status=='Partial'?'partial':'unpaid'}">${fe.status}</span></td><td><button class="btn orange" onclick="editFee(${i})">✏️ Edit</button> <button class="btn red" onclick="deleteFee(${i})">🗑️ Delete</button></td></tr>`).join('')}</table>`;
+document.getElementById('adminAttList').innerHTML=DB.students.map((s,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee"><span><b>${s.name}</b> - ${s.cls} <span class="badge ${s.att=='Present'?'p':'a'}">${s.att}</span></span><span><button class="btn green" onclick="setAtt(${i},'Present')">Present</button> <button class="btn red" onclick="setAtt(${i},'Absent')">Absent</button></span></div>`).join('');
+document.getElementById('adminTeaList').innerHTML=DB.teachers.map((t,i)=>`<div style="padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between"><span><b>${t.name}</b> - ${t.subject}</span><span><button class="btn orange" onclick="editTeacher(${i})">✏️ Edit</button> <button class="btn red" onclick="deleteTeacher(${i})">🗑️ Delete</button></span></div>`).join('');
+document.getElementById('adminSchTable').innerHTML=`<table><tr><th>Day / Time</th><th>Subject</th><th>Action</th></tr>${DB.schedule.map((s,i)=>`<tr><td>${s.day} - ${s.time}</td><td><b>${s.sub}</b> - ${s.cls}</td><td><button class="btn orange" onclick="editSchedule(${i})">✏️ Edit</button> <button class="btn red" onclick="deleteSchedule(${i})">🗑️ Delete</button></td></tr>`).join('')}</table>`;
+document.getElementById('adminSylList').innerHTML=DB.syllabus.map((s,i)=>`<div style="padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between"><span><b>Class ${s.cls} - ${s.sub}</b><br>${s.detail}</span><span><button class="btn orange" onclick="editSyllabus(${i})">✏️ Edit</button> <button class="btn red" onclick="deleteSyllabus(${i})">🗑️ Delete</button></span></div>`).join('');
+// Fee dropdown
+let feeSel=document.getElementById('feeStd');let cur=feeSel.value;
+feeSel.innerHTML='<option value="">Student Select Karo...</option>'+DB.students.map((s,i)=>`<option value="${i}">${s.name} - Roll ${s.roll}</option>`).join('');feeSel.value=cur;
+}
+function setAtt(i,v){DB.students[i].att=v;save();}
+function login(){if(document.getElementById('pass').value=='admin123'){document.getElementById('loginBox').classList.add('hidden');document.getElementById('adminBox').classList.remove('hidden');document.getElementById('noticeIn').value=DB.notice;alert('Welcome Admin!');}else alert('Wrong Password!');}
+function logout(){document.getElementById('adminBox').classList.add('hidden');document.getElementById('loginBox').classList.remove('hidden');}
+function saveNotice(){DB.notice=document.getElementById('noticeIn').value;save();alert('Notice Save!');}
+// STUDENT ADMIN
+function saveStudent(){let idx=+document.getElementById('editStdIdx').value;let obj={name:document.getElementById('sName').value,father:document.getElementById('sFather').value,cls:document.getElementById('sClass').value,roll:document.getElementById('sRoll').value,phone:document.getElementById('sPhone').value,marks:+document.getElementById('sMarks').value||0,remarks:document.getElementById('sRemarks').value,att:'Present'};if(!obj.name)return alert('Name likhen!');if(idx>=0){obj.att=DB.students[idx].att;DB.students[idx]=obj;alert('Update Ho Gaya!');}else{DB.students.push(obj);alert('Add Ho Gaya!');}document.getElementById('editStdIdx').value=-1;document.getElementById('saveStdBtn').innerText='+ Student Add Karo';['sName','sFather','sClass','sRoll','sPhone','sMarks','sRemarks'].forEach(id=>document.getElementById(id).value='');save();}
+function editStudent(i){let s=DB.students[i];document.getElementById('editStdIdx').value=i;document.getElementById('sName').value=s.name;document.getElementById('sFather').value=s.father;document.getElementById('sClass').value=s.cls;document.getElementById('sRoll').value=s.roll;document.getElementById('sPhone').value=s.phone;document.getElementById('sMarks').value=s.marks;document.getElementById('sRemarks').value=s.remarks;document.getElementById('saveStdBtn').innerText='✅ Update Karo';window.scrollTo(0,300);}
+function cancelStdEdit(){document.getElementById('editStdIdx').value=-1;document.getElementById('saveStdBtn').innerText='+ Student Add Karo';}
+function deleteStudent(i){if(confirm(DB.students[i].name+' delete karna hai?')){DB.students.splice(i,1);save();}}
+// FEES ADMIN
+function addFee(){let si=document.getElementById('feeStd').value;if(si==='')return alert('Student select karo!');let s=DB.students[si];let obj={std:s.name,roll:s.roll,amount:+document.getElementById('feeAmount').value||2000,month:document.getElementById('feeMonth').value,status:document.getElementById('feeStatus').value};DB.fees.push(obj);save();alert('Fees Save Ho Gayi!');}
+function editFee(i){let f=DB.fees[i];document.getElementById('feeAmount').value=f.amount;document.getElementById('feeMonth').value=f.month;document.getElementById('feeStatus').value=f.status;alert('Ab neeche se naya Amount / Status select karke dobara Add dabao, phir purani wali ko Delete kar do.');}
+function deleteFee(i){if(confirm('Fees record delete karna hai?')){DB.fees.splice(i,1);save();}}
+// TEACHER ADMIN
+function saveTeacher(){let idx=+document.getElementById('editTeaIdx').value;let obj={name:document.getElementById('tName').value,subject:document.getElementById('tSub').value,phone:document.getElementById('tPhone').value,exp:document.getElementById('tExp').value};if(!obj.name)return alert('Name likhen!');if(idx>=0)DB.teachers[idx]=obj;else DB.teachers.push(obj);document.getElementById('editTeaIdx').value=-1;document.getElementById('saveTeaBtn').innerText='+ Teacher Add Karo';save();alert('Save Ho Gaya!');}
+function editTeacher(i){let t=DB.teachers[i];document.getElementById('editTeaIdx').value=i;document.getElementById('tName').value=t.name;document.getElementById('tSub').value=t.subject;document.getElementById('tPhone').value=t.phone;document.getElementById('tExp').value=t.exp;document.getElementById('saveTeaBtn').innerText='✅ Update Karo';}
+function cancelTeaEdit(){document.getElementById('editTeaIdx').value=-1;}
+function deleteTeacher(i){if(confirm('Teacher delete?')){DB.teachers.splice(i,1);save();}}
+// SCHEDULE ADMIN
+function saveSchedule(){let idx=+document.getElementById('editSchIdx').value;let obj={day:document.getElementById('scDay').value,time:document.getElementById('scTime').value,sub:document.getElementById('scSub').value,cls:document.getElementById('scClass').value};if(idx>=0)DB.schedule[idx]=obj;else DB.schedule.push(obj);document.getElementById('editSchIdx').value=-1;document.getElementById('saveSchBtn').innerText='+ Schedule Add Karo';save();alert('Save!');}
+function editSchedule(i){let s=DB.schedule[i];document.getElementById('editSchIdx').value=i;document.getElementById('scDay').value=s.day;document.getElementById('scTime').value=s.time;document.getElementById('scSub').value=s.sub;document.getElementById('scClass').value=s.cls;document.getElementById('saveSchBtn').innerText='✅ Update Karo';}
+function cancelSchEdit(){document.getElementById('editSchIdx').value=-1;}
+function deleteSchedule(i){if(confirm('Schedule delete?')){DB.schedule.splice(i,1);save();}}
+// SYLLABUS ADMIN
+function saveSyllabus(){let idx=+document.getElementById('editSylIdx').value;let obj={cls:document.getElementById('syClass').value,sub:document.getElementById('sySub').value,detail:document.getElementById('syDetail').value};if(idx>=0)DB.syllabus[idx]=obj;else DB.syllabus.push(obj);document.getElementById('editSylIdx').value=-1;document.getElementById('saveSylBtn').innerText='+ Syllabus Add Karo';save();alert('Save!');}
+function editSyllabus(i){let s=DB.syllabus[i];document.getElementById('editSylIdx').value=i;document.getElementById('syClass').value=s.cls;document.getElementById('sySub').value=s.sub;document.getElementById('syDetail').value=s.detail;document.getElementById('saveSylBtn').innerText='✅ Update Karo';}
+function cancelSylEdit(){document.getElementById('editSylIdx').value=-1;}
+function deleteSyllabus(i){if(confirm('Syllabus delete?')){DB.syllabus.splice(i,1);save();}}
+function resetAll(){if(confirm('Pakka sab delete?')){localStorage.removeItem('alnoor_school_v3');location.reload();}}
+function openCard(i){currentCardIdx=i;let s=DB.students[i];let sorted=[...DB.students].sort((a,b)=>b.marks-a.marks);let pos=sorted.findIndex(x=>x.name==s.name&&x.roll==s.roll)+1;document.getElementById('rcName').innerText=s.name;document.getElementById('rcFather').innerText=s.father;document.getElementById('rcClass').innerText=s.cls+' / '+s.roll;document.getElementById('rcMarks').innerText=s.marks+' / 500';document.getElementById('rcFees').innerText=feesOf(s.name);document.getElementById('rcGrade').innerText='Grade: '+gradeOf(s.marks);document.getElementById('rcPos').innerText=pos+' / '+DB.students.length;document.getElementById('rcRemarks').innerText='Remarks: '+s.remarks;document.getElementById('resultModal').classList.remove('hidden');}
+function closeCard(){document.getElementById('resultModal').classList.add('hidden');}
+function printCard(){window.print();}
+function shareWhatsApp(){let s=DB.students[currentCardIdx];let msg=`🏫 AL NOOR SCHOOL - Result Card\n\nStudent: ${s.name}\nFather: ${s.father}\nClass: ${s.cls} | Roll: ${s.roll}\nMarks: ${s.marks}/500\nGrade: ${gradeOf(s.marks)}\nFees: ${feesOf(s.name)}\nRemarks: ${s.remarks}\n\n- AL NOOR DESIGNER | 03200977281`;window.open('https://wa.me/923200977281?text='+encodeURIComponent(msg),'_blank');}
+render();
+</script></body></html>
